@@ -39,10 +39,20 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
 .tbtn-solid{background:linear-gradient(135deg,#16a34a,#064e3b);border-color:#15803d;color:#fff;box-shadow:0 2px 8px rgba(22,163,74,.3);}
 .tbtn-solid:hover{background:linear-gradient(135deg,#15803d,#052e16);box-shadow:0 4px 14px rgba(22,163,74,.4);}
 
+/* ── hint banner ── */
+#draghint{
+  position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:9998;
+  background:linear-gradient(135deg,#064e3b,#16a34a);color:#fff;
+  font-size:11.5px;font-weight:600;padding:7px 20px;border-radius:0 0 12px 12px;
+  box-shadow:0 4px 16px rgba(22,163,74,.3);display:flex;align-items:center;gap:8px;
+  transition:opacity .4s;
+}
+#draghint span{opacity:.8;font-size:10px;}
+
 /* ── CANVAS WRAP ── */
 #wrap{position:fixed;inset:52px 0 0 0;overflow:hidden;cursor:grab;}
-#wrap:active{cursor:grabbing;}
-#canvas{position:absolute;top:0;left:0;transform-origin:0 0;width:5600px;height:4400px;}
+#wrap.panning{cursor:grabbing;}
+#canvas{position:absolute;top:0;left:0;transform-origin:0 0;width:3200px;height:2800px;}
 #canvas::before{
   content:'';position:absolute;inset:0;pointer-events:none;
   background-image:
@@ -50,37 +60,37 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
     linear-gradient(90deg,rgba(22,163,74,.06) 1px,transparent 1px),
     linear-gradient(rgba(22,163,74,.025) 1px,transparent 1px),
     linear-gradient(90deg,rgba(22,163,74,.025) 1px,transparent 1px);
-  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px;
 }
 
 /* ── SVG lines ── */
-#svgl{position:absolute;inset:0;width:5600px;height:4400px;pointer-events:none;overflow:visible;}
+#svgl{position:absolute;inset:0;width:3200px;height:2800px;pointer-events:none;overflow:visible;}
 
 /* ── ENTITY CARD ── */
 .ent{
   position:absolute;background:#fff;border-radius:10px;
   border:1.5px solid #e2e8f0;border-top-width:3px;
   box-shadow:0 2px 12px rgba(0,0,0,.07),0 1px 3px rgba(0,0,0,.04);
-  overflow:hidden;
+  overflow:hidden;cursor:move;
+  transition:box-shadow .15s;
 }
-.ent:hover{box-shadow:0 6px 28px rgba(0,0,0,.12);}
+.ent:hover{box-shadow:0 6px 28px rgba(0,0,0,.14);}
+.ent.dragging{box-shadow:0 16px 48px rgba(0,0,0,.22);z-index:1000;opacity:.96;}
 
 /* header */
-.eh{display:flex;align-items:center;gap:7px;padding:9px 13px;color:#fff;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11.5px;}
+.eh{display:flex;align-items:center;gap:7px;padding:9px 13px;color:#fff;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11.5px;cursor:move;}
 .eh-ic{font-size:14px;}
 .eh-nm{flex:1;}
 .eh-tg{font-size:8.5px;padding:2px 7px;border-radius:12px;background:rgba(255,255,255,.2);font-weight:700;letter-spacing:.5px;}
 
-/* header gradients */
-.hg{background:linear-gradient(135deg,#052e16,#16a34a);}   /* green */
-.ha{background:linear-gradient(135deg,#78350f,#d97706);}   /* amber */
-.hb{background:linear-gradient(135deg,#1e3a8a,#2563eb);}   /* blue */
-.hp{background:linear-gradient(135deg,#4c1d95,#7c3aed);}   /* purple */
-.hr{background:linear-gradient(135deg,#7f1d1d,#dc2626);}   /* red */
-.ht{background:linear-gradient(135deg,#134e4a,#0d9488);}   /* teal */
-.hpk{background:linear-gradient(135deg,#831843,#be185d);}  /* pink */
+.hg{background:linear-gradient(135deg,#052e16,#16a34a);}
+.ha{background:linear-gradient(135deg,#78350f,#d97706);}
+.hb{background:linear-gradient(135deg,#1e3a8a,#2563eb);}
+.hp{background:linear-gradient(135deg,#4c1d95,#7c3aed);}
+.hr{background:linear-gradient(135deg,#7f1d1d,#dc2626);}
+.ht{background:linear-gradient(135deg,#134e4a,#0d9488);}
+.hpk{background:linear-gradient(135deg,#831843,#be185d);}
 
-/* border top accent */
 .bg{border-top-color:#16a34a;}
 .ba{border-top-color:#d97706;}
 .bb{border-top-color:#2563eb;}
@@ -89,7 +99,6 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
 .bt{border-top-color:#0d9488;}
 .bpk{border-top-color:#be185d;}
 
-/* rows */
 .row{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:0 5px;padding:3.5px 11px 3.5px 8px;border-top:1px solid #f1f5f9;font-size:10.5px;}
 .row:nth-child(even){background:#fafbfc;}
 .rpk{background:#f0fdf4!important;border-top-color:#dcfce7!important;}
@@ -126,25 +135,11 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
 
 /* ── DOWNLOAD DROPDOWN ── */
 .dl-group{position:relative;}
-.dl-menu{
-  display:none;position:absolute;top:calc(100% + 8px);right:0;
-  background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;
-  box-shadow:0 12px 40px rgba(0,0,0,.14);z-index:99999;
-  padding:6px;min-width:240px;
-}
+.dl-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.14);z-index:99999;padding:6px;min-width:240px;}
 .dl-menu.open{display:block;}
-.dl-item{
-  display:flex;align-items:center;gap:12px;width:100%;
-  background:transparent;border:none;cursor:pointer;
-  padding:10px 12px;border-radius:8px;text-align:left;
-  transition:background .12s;
-}
+.dl-item{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:none;cursor:pointer;padding:10px 12px;border-radius:8px;text-align:left;transition:background .12s;}
 .dl-item:hover{background:#f8fafc;}
-.dl-icon{
-  width:38px;height:38px;border-radius:8px;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;
-  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;letter-spacing:.3px;
-}
+.dl-icon{width:38px;height:38px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;letter-spacing:.3px;}
 .dl-pdf{background:#fee2e2;color:#dc2626;}
 .dl-jpg{background:#fef3c7;color:#d97706;}
 .dl-png{background:#dbeafe;color:#2563eb;}
@@ -179,7 +174,7 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="tsep"></div>
   <div class="tzoom">
     <button class="zbtn" onclick="doZoom(-0.1)">−</button>
-    <span class="zlbl" id="zlbl">65%</span>
+    <span class="zlbl" id="zlbl">75%</span>
     <button class="zbtn" onclick="doZoom(+0.1)">+</button>
   </div>
   <button class="tbtn tbtn-ghost" onclick="fitAll()">⊡ Fit All</button>
@@ -193,14 +188,19 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
       </button>
       <button class="dl-item" onclick="startImage('jpg');closeDlMenu()">
         <span class="dl-icon dl-jpg">JPG</span>
-        <div><div class="dl-name">Download JPG</div><div class="dl-desc">16800 × 13200 px · 300 DPI</div></div>
+        <div><div class="dl-name">Download JPG</div><div class="dl-desc">High-res · 300 DPI equivalent</div></div>
       </button>
       <button class="dl-item" onclick="startImage('png');closeDlMenu()">
         <span class="dl-icon dl-png">PNG</span>
-        <div><div class="dl-name">Download PNG</div><div class="dl-desc">16800 × 13200 px · lossless</div></div>
+        <div><div class="dl-name">Download PNG</div><div class="dl-desc">High-res · lossless</div></div>
       </button>
     </div>
   </div>
+</div>
+
+<!-- DRAG HINT -->
+<div id="draghint">
+  🖱️ Drag any card to reposition it — connectors update live &nbsp;<span>· Then export your custom layout</span>
 </div>
 
 <!-- CANVAS -->
@@ -208,10 +208,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
 <div id="canvas">
 <svg id="svgl" xmlns="http://www.w3.org/2000/svg"></svg>
 
-<!-- =========================================
-     ENTITY: users  (CENTER ANCHOR)
-     ========================================= -->
-<div class="ent bg" id="Eusers" style="left:2120px;top:360px;width:230px;">
+<!-- users (CENTER) -->
+<div class="ent bg" id="Eusers" style="left:1200px;top:260px;width:230px;">
   <div class="eh hg"><span class="eh-ic">👤</span><span class="eh-nm">users</span><span class="eh-tg">CORE</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row"><span class="kb">·</span><span class="an">name</span><span class="at">VARCHAR</span></div>
@@ -233,10 +231,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: employee_profiles  (LEFT)
-     ========================================= -->
-<div class="ent bg" id="Eemp" style="left:480px;top:60px;width:250px;">
+<!-- employee_profiles (LEFT-TOP) -->
+<div class="ent bg" id="Eemp" style="left:320px;top:60px;width:250px;">
   <div class="eh hg"><span class="eh-ic">🪪</span><span class="eh-nm">employee_profiles</span><span class="eh-tg">CORE</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT → users</span></div>
@@ -284,10 +280,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: user_signatures
-     ========================================= -->
-<div class="ent bpk" id="Esig" style="left:2120px;top:1180px;width:230px;">
+<!-- user_signatures (CENTER-BOTTOM) -->
+<div class="ent bpk" id="Esig" style="left:1200px;top:900px;width:230px;">
   <div class="eh hpk"><span class="eh-ic">✍️</span><span class="eh-nm">user_signatures</span><span class="eh-tg">DOC</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT UQ → users</span></div>
@@ -296,10 +290,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: personal_data_sheets
-     ========================================= -->
-<div class="ent bpu" id="Epds" style="left:480px;top:1380px;width:244px;">
+<!-- personal_data_sheets (LEFT-MID) -->
+<div class="ent bpu" id="Epds" style="left:320px;top:920px;width:244px;">
   <div class="eh hp"><span class="eh-ic">📋</span><span class="eh-nm">personal_data_sheets</span><span class="eh-tg">DOC</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT UQ → users</span></div>
@@ -320,10 +312,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: leave_requests  (RIGHT-TOP)
-     ========================================= -->
-<div class="ent ba" id="Elr" style="left:3140px;top:60px;width:260px;">
+<!-- leave_requests (RIGHT-TOP) -->
+<div class="ent ba" id="Elr" style="left:1820px;top:60px;width:260px;">
   <div class="eh ha"><span class="eh-ic">📄</span><span class="eh-nm">leave_requests</span><span class="eh-tg">LEAVE</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT → users</span></div>
@@ -364,15 +354,13 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: leave_credits
-     ========================================= -->
-<div class="ent ba" id="Elc" style="left:3140px;top:1560px;width:260px;">
+<!-- leave_credits (RIGHT-MID) -->
+<div class="ent ba" id="Elc" style="left:1820px;top:980px;width:260px;">
   <div class="eh ha"><span class="eh-ic">💳</span><span class="eh-nm">leave_credits</span><span class="eh-tg">LEAVE</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT → users</span></div>
   <div class="row"><span class="kb">·</span><span class="an">year</span><span class="at">SMALLINT</span></div>
-  <div class="row rsec">— Leave Balances (default days) —</div>
+  <div class="row rsec">— Leave Balances —</div>
   <div class="row"><span class="kb">·</span><span class="an">vacation_leave</span><span class="at">DECIMAL (def 15)</span></div>
   <div class="row"><span class="kb">·</span><span class="an">sick_leave</span><span class="at">DECIMAL (def 15)</span></div>
   <div class="row"><span class="kb">·</span><span class="an">mandatory_leave</span><span class="at">DECIMAL (def 5)</span></div>
@@ -394,10 +382,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: attendance_records
-     ========================================= -->
-<div class="ent bb" id="Eatt" style="left:2940px;top:2880px;width:250px;">
+<!-- attendance_records (BOTTOM-CENTER) -->
+<div class="ent bb" id="Eatt" style="left:1100px;top:1680px;width:250px;">
   <div class="eh hb"><span class="eh-ic">🗓️</span><span class="eh-nm">attendance_records</span><span class="eh-tg">ATTEND</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">employee_id</span><span class="at">BIGINT → emp_profiles</span></div>
@@ -413,10 +399,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: attendance_uploads
-     ========================================= -->
-<div class="ent bb" id="Eaup" style="left:3380px;top:2880px;width:240px;">
+<!-- attendance_uploads (BOTTOM-RIGHT) -->
+<div class="ent bb" id="Eaup" style="left:1680px;top:1680px;width:240px;">
   <div class="eh hb"><span class="eh-ic">📁</span><span class="eh-nm">attendance_uploads</span><span class="eh-tg">ATTEND</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">uploaded_by</span><span class="at">BIGINT NULL → users</span></div>
@@ -425,10 +409,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: announcements
-     ========================================= -->
-<div class="ent bpu" id="Eann" style="left:480px;top:2560px;width:236px;">
+<!-- announcements (LEFT-BOTTOM) -->
+<div class="ent bpu" id="Eann" style="left:320px;top:1680px;width:236px;">
   <div class="eh hp"><span class="eh-ic">📢</span><span class="eh-nm">announcements</span><span class="eh-tg">COMM</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT → users</span></div>
@@ -439,10 +421,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: announcement_reactions
-     ========================================= -->
-<div class="ent bpu" id="Eareact" style="left:80px;top:2940px;width:254px;">
+<!-- announcement_reactions (FAR-LEFT-BOTTOM) -->
+<div class="ent bpu" id="Eareact" style="left:60px;top:1990px;width:254px;">
   <div class="eh hp"><span class="eh-ic">👍</span><span class="eh-nm">announcement_reactions</span><span class="eh-tg">COMM</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">announcement_id</span><span class="at">BIGINT → announcements</span></div>
@@ -451,10 +431,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: messages
-     ========================================= -->
-<div class="ent br" id="Emsg" style="left:3880px;top:360px;width:240px;">
+<!-- messages (FAR-RIGHT-TOP) -->
+<div class="ent br" id="Emsg" style="left:2380px;top:260px;width:240px;">
   <div class="eh hr"><span class="eh-ic">💬</span><span class="eh-nm">messages</span><span class="eh-tg">COMM</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">sender_id</span><span class="at">BIGINT → users</span></div>
@@ -464,10 +442,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: calendar_events
-     ========================================= -->
-<div class="ent bt" id="Ecal" style="left:3880px;top:1180px;width:240px;">
+<!-- calendar_events (FAR-RIGHT-MID) -->
+<div class="ent bt" id="Ecal" style="left:2380px;top:720px;width:240px;">
   <div class="eh ht"><span class="eh-ic">📅</span><span class="eh-nm">calendar_events</span><span class="eh-tg">CAL</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT → users</span></div>
@@ -482,10 +458,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: audit_logs
-     ========================================= -->
-<div class="ent br" id="Eaud" style="left:1420px;top:2900px;width:240px;">
+<!-- audit_logs (BOTTOM-LEFT-MID) -->
+<div class="ent br" id="Eaud" style="left:820px;top:2060px;width:240px;">
   <div class="eh hr"><span class="eh-ic">🔍</span><span class="eh-nm">audit_logs</span><span class="eh-tg">SECURITY</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT NULL → users</span></div>
@@ -496,10 +470,8 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
   <div class="row"><span class="kb">·</span><span class="an">created_at</span><span class="at">TIMESTAMP</span></div>
 </div>
 
-<!-- =========================================
-     ENTITY: ip_blocks
-     ========================================= -->
-<div class="ent br" id="Eipb" style="left:1420px;top:3360px;width:240px;">
+<!-- ip_blocks (BOTTOM-RIGHT-MID) -->
+<div class="ent br" id="Eipb" style="left:1500px;top:2060px;width:240px;">
   <div class="eh hr"><span class="eh-ic">🔒</span><span class="eh-nm">ip_blocks</span><span class="eh-tg">SECURITY</span></div>
   <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
   <div class="row rfk"><span class="kb">FK</span><span class="an">blocked_by</span><span class="at">BIGINT NULL → users</span></div>
@@ -577,7 +549,7 @@ body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:10
 // ============================================================
 // PAN & ZOOM
 // ============================================================
-let sc=0.65, tx=60, ty=28;
+let sc=0.75, tx=40, ty=20;
 const cvs=document.getElementById('canvas');
 const wrp=document.getElementById('wrap');
 
@@ -587,19 +559,38 @@ function applyT(){
 }
 function doZoom(d,cx,cy){
   cx=cx??wrp.clientWidth/2; cy=cy??wrp.clientHeight/2;
-  const p=sc; sc=Math.max(0.1,Math.min(3,sc+d));
+  const p=sc; sc=Math.max(0.08,Math.min(3,sc+d));
   tx=cx-(cx-tx)*(sc/p); ty=cy-(cy-ty)*(sc/p); applyT();
 }
-function resetView(){sc=0.65;tx=60;ty=28;applyT();}
+function resetView(){sc=0.75;tx=40;ty=20;applyT();}
 function fitAll(){
   const W=wrp.clientWidth,H=wrp.clientHeight;
-  sc=Math.min((W-60)/4600,(H-60)/4100);
-  tx=(W-4600*sc)/2; ty=(H-4100*sc)/2; applyT();
+  // find bounding box of all entities
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  document.querySelectorAll('.ent').forEach(el=>{
+    const l=parseInt(el.style.left)||0,t=parseInt(el.style.top)||0;
+    const r=l+(el.offsetWidth||230),b=t+(el.offsetHeight||200);
+    minX=Math.min(minX,l);minY=Math.min(minY,t);maxX=Math.max(maxX,r);maxY=Math.max(maxY,b);
+  });
+  const pad=60;
+  sc=Math.min((W-pad*2)/(maxX-minX+pad),(H-pad*2)/(maxY-minY+pad));
+  tx=(W-(maxX-minX)*sc)/2-minX*sc;
+  ty=(H-(maxY-minY)*sc)/2-minY*sc;
+  applyT();
 }
-let drag=false,ox,oy,otx,oty;
-wrp.addEventListener('mousedown',e=>{if(e.button)return;drag=true;ox=e.clientX;oy=e.clientY;otx=tx;oty=ty;});
-window.addEventListener('mousemove',e=>{if(!drag)return;tx=otx+(e.clientX-ox);ty=oty+(e.clientY-oy);applyT();});
-window.addEventListener('mouseup',()=>drag=false);
+
+// ── CANVAS PAN (only when not dragging a card) ──
+let panning=false,ox,oy,otx,oty;
+wrp.addEventListener('mousedown',e=>{
+  if(e.button||e.target.closest('.ent'))return;
+  panning=true;ox=e.clientX;oy=e.clientY;otx=tx;oty=ty;
+  wrp.classList.add('panning');
+});
+window.addEventListener('mousemove',e=>{
+  if(!panning)return;
+  tx=otx+(e.clientX-ox);ty=oty+(e.clientY-oy);applyT();
+});
+window.addEventListener('mouseup',()=>{panning=false;wrp.classList.remove('panning');});
 wrp.addEventListener('wheel',e=>{
   e.preventDefault();
   const r=wrp.getBoundingClientRect();
@@ -608,17 +599,55 @@ wrp.addEventListener('wheel',e=>{
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='0'){e.preventDefault();fitAll();}});
 applyT();
 
-// Touch
-let ltd=null;
+// Touch pan
+let ltd=null,tDragEl=null;
 wrp.addEventListener('touchstart',e=>{
-  if(e.touches.length===1){drag=true;ox=e.touches[0].clientX;oy=e.touches[0].clientY;otx=tx;oty=ty;}
+  if(e.touches.length===1){
+    const card=e.target.closest('.ent');
+    if(!card){panning=true;ox=e.touches[0].clientX;oy=e.touches[0].clientY;otx=tx;oty=ty;}
+  }
   if(e.touches.length===2) ltd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
 },{passive:true});
 wrp.addEventListener('touchmove',e=>{
-  if(e.touches.length===1&&drag){tx=otx+(e.touches[0].clientX-ox);ty=oty+(e.touches[0].clientY-oy);applyT();}
+  if(e.touches.length===1&&panning){tx=otx+(e.touches[0].clientX-ox);ty=oty+(e.touches[0].clientY-oy);applyT();}
   if(e.touches.length===2&&ltd){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);doZoom((d-ltd)*.006);ltd=d;}
 },{passive:true});
-wrp.addEventListener('touchend',()=>{drag=false;ltd=null;});
+wrp.addEventListener('touchend',()=>{panning=false;ltd=null;});
+
+// ============================================================
+// CARD DRAG-TO-REPOSITION
+// ============================================================
+let dragCard=null,dcOX,dcOY,dcStartL,dcStartT;
+
+document.querySelectorAll('.ent').forEach(card=>{
+  card.addEventListener('mousedown',e=>{
+    e.stopPropagation();
+    dragCard=card;
+    card.classList.add('dragging');
+    // mouse pos in canvas coords
+    dcOX=(e.clientX-tx)/sc;
+    dcOY=(e.clientY-ty)/sc;
+    dcStartL=parseInt(card.style.left)||0;
+    dcStartT=parseInt(card.style.top)||0;
+    // dismiss hint
+    document.getElementById('draghint').style.opacity='0';
+  });
+});
+
+window.addEventListener('mousemove',e=>{
+  if(!dragCard)return;
+  const mx=(e.clientX-tx)/sc;
+  const my=(e.clientY-ty)/sc;
+  const nl=dcStartL+(mx-dcOX);
+  const nt=dcStartT+(my-dcOY);
+  dragCard.style.left=Math.max(0,nl)+'px';
+  dragCard.style.top=Math.max(0,nt)+'px';
+  redrawConnectors();
+});
+
+window.addEventListener('mouseup',()=>{
+  if(dragCard){dragCard.classList.remove('dragging');dragCard=null;}
+});
 
 // ============================================================
 // SVG CONNECTOR DRAWING
@@ -627,102 +656,119 @@ const svg=document.getElementById('svgl');
 const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
 svg.appendChild(defs);
 
-function addMarkers(id,color){
-  // crow-foot (many)
-  const mc=document.createElementNS('http://www.w3.org/2000/svg','marker');
-  mc.setAttribute('id','cr-'+id); mc.setAttribute('markerWidth','16'); mc.setAttribute('markerHeight','14');
-  mc.setAttribute('refX','14'); mc.setAttribute('refY','7'); mc.setAttribute('orient','auto');
-  const L=(x1,y1,x2,y2)=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('stroke',color);l.setAttribute('stroke-width','2');return l;};
-  mc.appendChild(L(0,0,14,7));mc.appendChild(L(0,14,14,7));mc.appendChild(L(2,0,2,14));
-  defs.appendChild(mc);
-  // one-start (||)
-  const mo=document.createElementNS('http://www.w3.org/2000/svg','marker');
-  mo.setAttribute('id','on-'+id);mo.setAttribute('markerWidth','10');mo.setAttribute('markerHeight','14');
-  mo.setAttribute('refX','2');mo.setAttribute('refY','7');mo.setAttribute('orient','auto');
-  mo.appendChild(L(2,0,2,14));mo.appendChild(L(6,0,6,14));
-  defs.appendChild(mo);
-  // one-end (||) for 1:1
-  const me=document.createElementNS('http://www.w3.org/2000/svg','marker');
-  me.setAttribute('id','oe-'+id);me.setAttribute('markerWidth','10');me.setAttribute('markerHeight','14');
-  me.setAttribute('refX','8');me.setAttribute('refY','7');me.setAttribute('orient','auto');
-  me.appendChild(L(4,0,4,14));me.appendChild(L(8,0,8,14));
-  defs.appendChild(me);
-}
 const COLS={green:'#16a34a',amber:'#d97706',blue:'#2563eb',purple:'#7c3aed',red:'#dc2626',teal:'#0d9488',pink:'#be185d',slate:'#64748b'};
+
+function addMarkers(id,color){
+  const L=(x1,y1,x2,y2)=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');[['x1',x1],['y1',y1],['x2',x2],['y2',y2],['stroke',color],['stroke-width','2']].forEach(([k,v])=>l.setAttribute(k,v));return l;};
+  // crow-foot many
+  const mc=document.createElementNS('http://www.w3.org/2000/svg','marker');
+  ['id','cr-'+id,'markerWidth','16','markerHeight','14','refX','14','refY','7','orient','auto'].reduce((m,v,i,a)=>i%2?m.setAttribute(a[i-1],v)||m:m,mc);
+  mc.appendChild(L(0,0,14,7));mc.appendChild(L(0,14,14,7));mc.appendChild(L(2,0,2,14));defs.appendChild(mc);
+  // one-start
+  const mo=document.createElementNS('http://www.w3.org/2000/svg','marker');
+  ['id','on-'+id,'markerWidth','10','markerHeight','14','refX','2','refY','7','orient','auto'].reduce((m,v,i,a)=>i%2?m.setAttribute(a[i-1],v)||m:m,mo);
+  mo.appendChild(L(2,0,2,14));mo.appendChild(L(6,0,6,14));defs.appendChild(mo);
+  // one-end (1:1)
+  const me=document.createElementNS('http://www.w3.org/2000/svg','marker');
+  ['id','oe-'+id,'markerWidth','10','markerHeight','14','refX','8','refY','7','orient','auto'].reduce((m,v,i,a)=>i%2?m.setAttribute(a[i-1],v)||m:m,me);
+  me.appendChild(L(4,0,4,14));me.appendChild(L(8,0,8,14));defs.appendChild(me);
+}
 Object.keys(COLS).forEach(k=>addMarkers(k,COLS[k]));
 
 function getBox(id){
-  const el=document.getElementById(id); if(!el)return null;
-  const l=parseInt(el.style.left)||0, t=parseInt(el.style.top)||0;
-  const w=el.offsetWidth||230, h=el.offsetHeight||200;
+  const el=document.getElementById(id);if(!el)return null;
+  const l=parseInt(el.style.left)||0,t=parseInt(el.style.top)||0;
+  const w=el.offsetWidth||230,h=el.offsetHeight||200;
   return{l,t,r:l+w,b:t+h,cx:l+w/2,cy:t+h/2,w,h};
 }
 
-function drawRel(aId,bId,lbl,card,col,dashed,offA,offB){
-  offA=offA||0; offB=offB||0;
-  const a=getBox(aId),b=getBox(bId); if(!a||!b)return;
-  const dx=b.cx-a.cx, dy=b.cy-a.cy, horiz=Math.abs(dx)>=Math.abs(dy);
-  let ax,ay,bx,by;
-  if(horiz){ay=a.cy+offA;by=b.cy+offB;ax=dx>0?a.r:a.l;bx=dx>0?b.l:b.r;}
-  else{ax=a.cx+offA;bx=b.cx+offB;ay=dy>0?a.b:a.t;by=dy>0?b.t:b.b;}
+// Relation definitions
+const RELS=[
+  ['Eusers','Eemp',      'has profile',    '1:1','green', false],
+  ['Eusers','Esig',      'has signature',  '1:1','pink',  false],
+  ['Eusers','Epds',      'submits PDS',    '1:1','purple',false],
+  ['Eusers','Elr',       'files leave',    '1:N','amber', false],
+  ['Eusers','Elc',       'earns credits',  '1:N','amber', false],
+  ['Eemp',  'Eatt',      'logs DTR',       '1:N','blue',  false],
+  ['Eusers','Eaup',      'uploads DTR',    '1:N','blue',  true],
+  ['Eusers','Eann',      'posts',          '1:N','purple',false],
+  ['Eann',  'Eareact',   'has reactions',  '1:N','purple',false],
+  ['Eusers','Eareact',   'reacts',         '1:N','purple',true],
+  ['Eusers','Emsg',      'sends',          '1:N','red',   false],
+  ['Eusers','Emsg',      'receives',       '1:N','red',   true],
+  ['Eusers','Ecal',      'creates events', '1:N','teal',  false],
+  ['Eusers','Eaud',      'logged in',      '1:N','red',   true],
+  ['Eusers','Eipb',      'blocks IP',      '1:N','red',   true],
+];
 
+// Track connector <g> elements for live updates
+let connGs=[];
+
+function buildConnectors(){
+  connGs.forEach(g=>g.remove());connGs=[];
+  RELS.forEach(([aId,bId,lbl,card,col,dashed])=>{
+    const g=buildOne(aId,bId,lbl,card,col,dashed);
+    if(g){svg.appendChild(g);connGs.push(g);}
+  });
+}
+
+function buildOne(aId,bId,lbl,card,col,dashed){
+  const a=getBox(aId),b=getBox(bId);if(!a||!b)return null;
   const color=COLS[col]||'#64748b';
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');
 
-  let pd; // orthogonal path
-  if(horiz){const mx=(ax+bx)/2;pd=`M${ax},${ay}L${mx},${ay}L${mx},${by}L${bx},${by}`;}
-  else{const my=(ay+by)/2;pd=`M${ax},${ay}L${ax},${my}L${bx},${my}L${bx},${by}`;}
+  // pick best exit/entry sides
+  const dx=b.cx-a.cx,dy=b.cy-a.cy;
+  const horiz=Math.abs(dx)>=Math.abs(dy);
+  let ax,ay,bx,by;
+  if(horiz){ay=a.cy;by=b.cy;ax=dx>0?a.r:a.l;bx=dx>0?b.l:b.r;}
+  else{ax=a.cx;bx=b.cx;ay=dy>0?a.b:a.t;by=dy>0?b.t:b.b;}
+
+  let pd;
+  if(horiz){const mx=(ax+bx)/2;pd=`M${ax},${ay} L${mx},${ay} L${mx},${by} L${bx},${by}`;}
+  else{const my=(ay+by)/2;pd=`M${ax},${ay} L${ax},${my} L${bx},${my} L${bx},${by}`;}
 
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');
   path.setAttribute('d',pd);path.setAttribute('stroke',color);path.setAttribute('stroke-width','2');
-  path.setAttribute('fill','none');path.setAttribute('stroke-opacity','0.75');
+  path.setAttribute('fill','none');path.setAttribute('stroke-opacity','0.72');
   if(dashed)path.setAttribute('stroke-dasharray','8,4');
   path.setAttribute('marker-start',`url(#on-${col})`);
   path.setAttribute('marker-end',card==='1:1'?`url(#oe-${col})`:`url(#cr-${col})`);
   g.appendChild(path);
 
-  // label
-  const lx=horiz?(ax+bx)/2:(ax+bx)/2, ly=horiz?(ay+by)/2:(ay+by)/2;
+  // label midpoint
+  const lx=horiz?(ax+bx)/2:(ax+bx)/2;
+  const ly=horiz?(ay+by)/2:(ay+by)/2;
   const fs=11,pad=5,tw=lbl.length*6.3;
   const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');
   bg.setAttribute('x',lx-tw/2-pad);bg.setAttribute('y',ly-fs/2-pad+1);
   bg.setAttribute('width',tw+pad*2);bg.setAttribute('height',fs+pad*2-2);
   bg.setAttribute('rx','5');bg.setAttribute('fill','#fff');
-  bg.setAttribute('stroke',color);bg.setAttribute('stroke-width','1.5');
-  bg.setAttribute('opacity','0.96');
+  bg.setAttribute('stroke',color);bg.setAttribute('stroke-width','1.5');bg.setAttribute('opacity','0.96');
   g.appendChild(bg);
   const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
-  txt.setAttribute('x',lx);txt.setAttribute('y',ly+4);
-  txt.setAttribute('text-anchor','middle');txt.setAttribute('font-size',fs);
-  txt.setAttribute('font-weight','700');txt.setAttribute('fill',color);
+  txt.setAttribute('x',lx);txt.setAttribute('y',ly+4);txt.setAttribute('text-anchor','middle');
+  txt.setAttribute('font-size',fs);txt.setAttribute('font-weight','700');txt.setAttribute('fill',color);
   txt.setAttribute('font-family','JetBrains Mono,monospace');
-  txt.textContent=lbl;
-  g.appendChild(txt);
-  svg.appendChild(g);
+  txt.textContent=lbl;g.appendChild(txt);
+  return g;
 }
 
-window.addEventListener('load',()=>{
-  setTimeout(()=>{
-    drawRel('Eusers','Eemp',      'has profile',    '1:1','green',false, 0,   0);
-    drawRel('Eusers','Esig',      'has signature',  '1:1','pink', false, 50,  0);
-    drawRel('Eusers','Epds',      'submits PDS',    '1:1','purple',false,-50, 0);
-    drawRel('Eusers','Elr',       'files leave',    '1:N','amber',false,-20,  0);
-    drawRel('Eusers','Elc',       'earns credits',  '1:N','amber',false, 20,  0);
-    drawRel('Eemp',  'Eatt',      'logs DTR',       '1:N','blue', false,  0,  0);
-    drawRel('Eusers','Eaup',      'uploads DTR',    '1:N','blue', true,   40, 0);
-    drawRel('Eusers','Eann',      'posts',          '1:N','purple',false,-60, 0);
-    drawRel('Eann',  'Eareact',   'has reactions',  '1:N','purple',false,  0, 0);
-    drawRel('Eusers','Eareact',   'reacts',         '1:N','purple',true, -90,-20);
-    drawRel('Eusers','Emsg',      'sends',          '1:N','red',  false, -15, 0);
-    drawRel('Eusers','Emsg',      'receives',       '1:N','red',  true,   15, 25);
-    drawRel('Eusers','Ecal',      'creates events', '1:N','teal', false,   0, 0);
-    drawRel('Eusers','Eaud',      'logged in',      '1:N','red',  true,    0, 0);
-    drawRel('Eusers','Eipb',      'blocks IP',      '1:N','red',  true,  -30, 0);
-  },500);
-});
+function redrawConnectors(){
+  connGs.forEach((g,i)=>{
+    const [aId,bId,lbl,card,col,dashed]=RELS[i];
+    const newG=buildOne(aId,bId,lbl,card,col,dashed);
+    if(newG){svg.insertBefore(newG,g);g.remove();connGs[i]=newG;}
+  });
+}
+
+window.addEventListener('load',()=>setTimeout(buildConnectors,400));
+
+// Dismiss hint after 6s
+setTimeout(()=>{document.getElementById('draghint').style.opacity='0';},6000);
 
 // ============================================================
-// PDF DOWNLOAD — renders canvas at scale 1 with html2canvas
+// PDF EXPORT
 // ============================================================
 function setP(pct,msg){
   document.getElementById('pdfFill').style.width=pct+'%';
@@ -732,224 +778,107 @@ function setP(pct,msg){
 async function startPDF(){
   const modal=document.getElementById('pdfModal');
   document.getElementById('pdfTitle').textContent='📄 Generating PDF…';
-  document.getElementById('pdfDesc').innerHTML='Rendering all 14 entities at full resolution.<br>This takes about 10–15 seconds.';
-  modal.classList.add('open');
-  setP(5,'Preparing full canvas…');
-
-  // Save current transform
-  const savedSc=sc, savedTx=tx, savedTy=ty;
-
-  try {
-    // Reset canvas transform for clean capture
+  document.getElementById('pdfDesc').innerHTML='Rendering your custom layout at full resolution.<br>This takes about 10–15 seconds.';
+  modal.classList.add('open'); setP(5,'Preparing canvas…');
+  const savedSc=sc,savedTx=tx,savedTy=ty;
+  try{
     cvs.style.transform='translate(0px,0px) scale(1)';
     await new Promise(r=>setTimeout(r,400));
-
-    setP(15,'Capturing diagram (please wait ~15s)…');
-
-    const shot = await html2canvas(cvs, {
-      scale: 0.42,
-      backgroundColor: '#ffffff',
-      useCORS: true,
-      allowTaint: true,
-      width: 5600,
-      height: 4400,
-      x: 0, y: 0,
-      scrollX: 0, scrollY: 0,
-      logging: false,
-      ignoreElements: el => el.id==='topbar'||el.id==='legend'||el.id==='modkey'||el.id==='pdfModal'
-    });
-
-    setP(72,'Building PDF document…');
-    await new Promise(r=>setTimeout(r,100));
-
-    // Restore
-    sc=savedSc; tx=savedTx; ty=savedTy; applyT();
-
-    const {jsPDF}=window.jspdf;
-    // A0 landscape (mm): 1189 × 841  →  pt: 3370 × 2384
+    setP(15,'Capturing diagram…');
+    const shot=await html2canvas(cvs,{scale:0.42,backgroundColor:'#ffffff',useCORS:true,allowTaint:true,
+      width:3200,height:2800,x:0,y:0,scrollX:0,scrollY:0,logging:false,
+      ignoreElements:el=>el.id==='topbar'||el.id==='legend'||el.id==='modkey'||el.id==='pdfModal'||el.id==='draghint'});
+    setP(72,'Building PDF…');await new Promise(r=>setTimeout(r,100));
+    sc=savedSc;tx=savedTx;ty=savedTy;applyT();
+    const{jsPDF}=window.jspdf;
     const pdf=new jsPDF({orientation:'landscape',unit:'pt',format:'a0'});
-    const PW=pdf.internal.pageSize.getWidth();
-    const PH=pdf.internal.pageSize.getHeight();
-
-    // White background
-    pdf.setFillColor(255,255,255); pdf.rect(0,0,PW,PH,'F');
-
-    // Header bar
-    pdf.setFillColor(6,78,59); pdf.rect(0,0,PW,76,'F');
-    pdf.setFillColor(22,163,74); pdf.rect(0,76,PW,5,'F');
-
-    // Header text
-    pdf.setTextColor(255,255,255);
-    pdf.setFont('helvetica','bold'); pdf.setFontSize(30);
+    const PW=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight();
+    pdf.setFillColor(255,255,255);pdf.rect(0,0,PW,PH,'F');
+    pdf.setFillColor(6,78,59);pdf.rect(0,0,PW,76,'F');
+    pdf.setFillColor(22,163,74);pdf.rect(0,76,PW,5,'F');
+    pdf.setTextColor(255,255,255);pdf.setFont('helvetica','bold');pdf.setFontSize(30);
     pdf.text('ENTITY RELATIONSHIP DIAGRAM',PW/2,35,{align:'center'});
-    pdf.setFont('helvetica','normal'); pdf.setFontSize(13);
+    pdf.setFont('helvetica','normal');pdf.setFontSize(13);
     pdf.text('Ayungon HRMS  ·  Municipality of Ayungon, Negros Oriental, Philippines  ·  Capstone Project 2026',PW/2,58,{align:'center'});
-
-    // Badges row
-    const badges=[
-      ['14 Entities',[220,252,231],[21,128,61]],
-      ["Crow's Foot Notation",[219,234,254],[29,78,216]],
-      ['3NF Normalized',[254,243,199],[146,64,14]],
-      ['Laravel · MySQL',[243,244,246],[55,65,81]],
-    ];
-    badges.forEach(([t,bg,fg],i)=>{
-      const bx=PW/2-280+i*145;
-      pdf.setFillColor(...bg); pdf.roundedRect(bx-50,22,100,32,4,4,'F');
-      pdf.setTextColor(...fg); pdf.setFont('helvetica','bold'); pdf.setFontSize(9);
-      pdf.text(t,bx,42,{align:'center'});
-    });
-
-    setP(85,'Placing diagram image…');
-    const margin=24;
-    const avW=PW-margin*2, avH=PH-81-margin-30;
+    setP(85,'Placing image…');
+    const margin=24,avW=PW-margin*2,avH=PH-81-margin-30;
     const aspect=shot.width/shot.height;
     let iW=avW,iH=avW/aspect;
     if(iH>avH){iH=avH;iW=iH*aspect;}
-    const iX=(PW-iW)/2, iY=81+margin/2;
-
-    // Thin border around diagram
-    pdf.setDrawColor(209,213,219); pdf.setLineWidth(1);
-    pdf.rect(iX-2,iY-2,iW+4,iH+4,'S');
-
+    const iX=(PW-iW)/2,iY=81+margin/2;
+    pdf.setDrawColor(209,213,219);pdf.setLineWidth(1);pdf.rect(iX-2,iY-2,iW+4,iH+4,'S');
     pdf.addImage(shot.toDataURL('image/jpeg',0.92),'JPEG',iX,iY,iW,iH);
-
-    setP(96,'Adding footer…');
-    // Footer
+    setP(96,'Footer…');
     const fy=PH-26;
-    pdf.setFillColor(249,250,251); pdf.rect(0,PH-34,PW,34,'F');
-    pdf.setDrawColor(229,231,235); pdf.setLineWidth(1); pdf.line(0,PH-34,PW,PH-34);
-    pdf.setTextColor(107,114,128); pdf.setFont('helvetica','normal'); pdf.setFontSize(10);
-    pdf.text('Municipality of Ayungon  ·  HRMS Entity Relationship Diagram  ·  Crow\'s Foot Notation  ·  All 14 Tables',PW/2,fy,{align:'center'});
+    pdf.setFillColor(249,250,251);pdf.rect(0,PH-34,PW,34,'F');
+    pdf.setDrawColor(229,231,235);pdf.setLineWidth(1);pdf.line(0,PH-34,PW,PH-34);
+    pdf.setTextColor(107,114,128);pdf.setFont('helvetica','normal');pdf.setFontSize(10);
+    pdf.text("Municipality of Ayungon  ·  HRMS ERD  ·  Crow's Foot Notation  ·  14 Tables",PW/2,fy,{align:'center'});
     pdf.text('Generated: '+new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}),PW-20,fy,{align:'right'});
-
-    setP(100,'Saving…');
-    pdf.save('Ayungon_HRMS_ERD.pdf');
+    setP(100,'Saving…');pdf.save('Ayungon_HRMS_ERD.pdf');
     setTimeout(()=>modal.classList.remove('open'),1200);
-
-  } catch(err){
+  }catch(err){
     sc=savedSc;tx=savedTx;ty=savedTy;applyT();
     document.getElementById('pdfLbl').textContent='Error: '+err.message;
     setTimeout(()=>modal.classList.remove('open'),3500);
-    console.error(err);
   }
 }
 
 // ============================================================
-// HIGH-RES IMAGE EXPORT  (JPG / PNG)
-// 3x scale on a 5600×4400 source = 16800×13200 output (~300DPI on A0)
+// IMAGE EXPORT (JPG / PNG)
 // ============================================================
 async function startImage(fmt){
   const modal=document.getElementById('pdfModal');
   modal.classList.add('open');
-
-  const label = fmt==='png' ? 'PNG (lossless)' : 'JPG (300 DPI)';
   document.getElementById('pdfTitle').textContent=`🖼 Exporting ${fmt.toUpperCase()}…`;
-  document.getElementById('pdfDesc').innerHTML=`Rendering at <strong>3× scale → 16 800 × 13 200 px</strong>.<br>This takes about 20–30 seconds.`;
-  setP(5,`Preparing high-res ${label} export…`);
-
-  const savedSc=sc, savedTx=tx, savedTy=ty;
-
-  try {
-    // Scale canvas up 3× for 300-DPI-equivalent output
-    const HIRES = 3;
-
+  document.getElementById('pdfDesc').innerHTML=`Rendering your custom layout at high resolution.<br>This takes about 15–25 seconds.`;
+  setP(5,'Preparing…');
+  const savedSc=sc,savedTx=tx,savedTy=ty;
+  try{
+    const HIRES=3;
     cvs.style.transform=`translate(0px,0px) scale(${HIRES})`;
     cvs.style.transformOrigin='0 0';
-    // Make body large enough so html2canvas can see the whole canvas
-    document.body.style.width  = (5600*HIRES)+'px';
-    document.body.style.height = (4400*HIRES)+'px';
+    document.body.style.width=(3200*HIRES)+'px';
+    document.body.style.height=(2800*HIRES)+'px';
     await new Promise(r=>setTimeout(r,600));
-
-    setP(12,`Rendering at ${HIRES}× scale (16 800 × 13 200 px) — please wait…`);
-
-    const shot = await html2canvas(cvs, {
-      scale: 1,                      // already scaled in CSS; capture 1:1
-      backgroundColor: '#ffffff',
-      useCORS: true,
-      allowTaint: true,
-      width:  5600 * HIRES,
-      height: 4400 * HIRES,
-      x: 0, y: 0,
-      scrollX: 0, scrollY: 0,
-      logging: false,
-      ignoreElements: el =>
-        el.id==='topbar'||el.id==='legend'||el.id==='modkey'||el.id==='pdfModal'
-    });
-
-    setP(78,`Encoding ${fmt.toUpperCase()} — almost done…`);
-    await new Promise(r=>setTimeout(r,80));
-
-    // Restore everything
-    document.body.style.width  = '';
-    document.body.style.height = '';
-    sc=savedSc; tx=savedTx; ty=savedTy; applyT();
-
-    setP(90,'Building download link…');
-
-    // Draw a title banner on the final canvas
-    const out = document.createElement('canvas');
-    const BANNER = 120;
-    out.width  = shot.width;
-    out.height = shot.height + BANNER;
-    const ctx = out.getContext('2d');
-
-    // White fill
-    ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,out.width,out.height);
-
-    // Green header
-    ctx.fillStyle='#064e3b'; ctx.fillRect(0,0,out.width,BANNER-10);
-    ctx.fillStyle='#16a34a'; ctx.fillRect(0,BANNER-10,out.width,10);
-
-    // Title text
-    const FS = Math.round(out.width * 0.012);
-    ctx.fillStyle='#ffffff';
-    ctx.font=`800 ${FS}px Inter,Arial,sans-serif`;
-    ctx.textAlign='center';
-    ctx.fillText('ENTITY RELATIONSHIP DIAGRAM — AYUNGON HRMS', out.width/2, BANNER*0.42);
+    setP(12,'Rendering at 3× scale…');
+    const shot=await html2canvas(cvs,{scale:1,backgroundColor:'#ffffff',useCORS:true,allowTaint:true,
+      width:3200*HIRES,height:2800*HIRES,x:0,y:0,scrollX:0,scrollY:0,logging:false,
+      ignoreElements:el=>el.id==='topbar'||el.id==='legend'||el.id==='modkey'||el.id==='pdfModal'||el.id==='draghint'});
+    setP(78,'Encoding…');await new Promise(r=>setTimeout(r,80));
+    document.body.style.width='';document.body.style.height='';
+    sc=savedSc;tx=savedTx;ty=savedTy;applyT();
+    setP(90,'Adding banner…');
+    const out=document.createElement('canvas');
+    const BANNER=120;out.width=shot.width;out.height=shot.height+BANNER;
+    const ctx=out.getContext('2d');
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,out.width,out.height);
+    ctx.fillStyle='#064e3b';ctx.fillRect(0,0,out.width,BANNER-10);
+    ctx.fillStyle='#16a34a';ctx.fillRect(0,BANNER-10,out.width,10);
+    const FS=Math.round(out.width*0.012);
+    ctx.fillStyle='#ffffff';ctx.font=`800 ${FS}px Inter,Arial,sans-serif`;ctx.textAlign='center';
+    ctx.fillText('ENTITY RELATIONSHIP DIAGRAM — AYUNGON HRMS',out.width/2,BANNER*0.42);
     ctx.font=`400 ${Math.round(FS*0.6)}px Inter,Arial,sans-serif`;
-    ctx.fillText('Municipality of Ayungon, Negros Oriental, Philippines  ·  Crow\'s Foot Notation  ·  14 Entities  ·  Capstone 2026', out.width/2, BANNER*0.72);
-
-    // Diagram
-    ctx.drawImage(shot, 0, BANNER);
-
-    // Footer strip
-    ctx.fillStyle='#f9fafb'; ctx.fillRect(0, out.height-60, out.width, 60);
-    ctx.fillStyle='#e5e7eb'; ctx.fillRect(0, out.height-60, out.width, 2);
-    ctx.fillStyle='#6b7280';
-    ctx.font=`400 ${Math.round(FS*0.5)}px Inter,Arial,sans-serif`;
-    ctx.textAlign='center';
-    ctx.fillText(`Ayungon HRMS ERD  ·  All 14 Database Tables  ·  Generated ${new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'})}`, out.width/2, out.height-22);
-
-    setP(97,'Saving file…');
-    await new Promise(r=>setTimeout(r,60));
-
-    const mime   = fmt==='png' ? 'image/png' : 'image/jpeg';
-    const quality= fmt==='png' ? undefined   : 0.97;
-    const dataUrl= fmt==='png' ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', quality);
-
-    const a=document.createElement('a');
-    a.href=dataUrl;
-    a.download=`Ayungon_HRMS_ERD.${fmt}`;
-    a.click();
-
-    setP(100,'Done ✓');
-    setTimeout(()=>modal.classList.remove('open'),1200);
-
-  } catch(err){
-    document.body.style.width='';
-    document.body.style.height='';
+    ctx.fillText("Municipality of Ayungon, Negros Oriental, Philippines  ·  Crow's Foot Notation  ·  14 Entities  ·  Capstone 2026",out.width/2,BANNER*0.72);
+    ctx.drawImage(shot,0,BANNER);
+    ctx.fillStyle='#f9fafb';ctx.fillRect(0,out.height-60,out.width,60);
+    ctx.fillStyle='#e5e7eb';ctx.fillRect(0,out.height-60,out.width,2);
+    ctx.fillStyle='#6b7280';ctx.font=`400 ${Math.round(FS*0.5)}px Inter,Arial,sans-serif`;ctx.textAlign='center';
+    ctx.fillText(`Ayungon HRMS ERD  ·  14 Database Tables  ·  Generated ${new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'})}`,out.width/2,out.height-22);
+    setP(97,'Saving…');await new Promise(r=>setTimeout(r,60));
+    const dataUrl=fmt==='png'?out.toDataURL('image/png'):out.toDataURL('image/jpeg',0.97);
+    const a=document.createElement('a');a.href=dataUrl;a.download=`Ayungon_HRMS_ERD.${fmt}`;a.click();
+    setP(100,'Done ✓');setTimeout(()=>modal.classList.remove('open'),1200);
+  }catch(err){
+    document.body.style.width='';document.body.style.height='';
     sc=savedSc;tx=savedTx;ty=savedTy;applyT();
     document.getElementById('pdfLbl').textContent='Error: '+err.message;
     setTimeout(()=>modal.classList.remove('open'),4000);
-    console.error(err);
   }
 }
 
 // ── Dropdown helpers ──
-function toggleDlMenu(e){
-  e.stopPropagation();
-  document.getElementById('dlMenu').classList.toggle('open');
-}
+function toggleDlMenu(e){e.stopPropagation();document.getElementById('dlMenu').classList.toggle('open');}
 function closeDlMenu(){document.getElementById('dlMenu').classList.remove('open');}
 document.addEventListener('click',()=>closeDlMenu());
 </script>
