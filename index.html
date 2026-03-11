@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ayungon HRMS — ERD</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:#e8edf2;overflow:hidden;height:100vh;width:100vw;user-select:none;}
+
+/* ── TOPBAR ── */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:52px;z-index:9999;
+  background:#fff;border-bottom:2px solid #16a34a;
+  display:flex;align-items:center;gap:10px;padding:0 18px;
+  box-shadow:0 2px 10px rgba(0,0,0,.07);
+}
+.tlogo{display:flex;align-items:center;gap:9px;padding-right:16px;border-right:1px solid #e5e7eb;}
+.tlogo-bar{width:4px;height:24px;background:linear-gradient(180deg,#22c55e,#064e3b);border-radius:2px;}
+.tlogo-text{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:#064e3b;line-height:1.2;}
+.tlogo-sub{font-size:10px;color:#6b7280;font-weight:400;}
+.tsep{flex:1;}
+.tbadge{font-size:9.5px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.3px;font-family:'JetBrains Mono',monospace;}
+.bg-g{background:#dcfce7;color:#15803d;border:1px solid #86efac;}
+.bg-b{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;}
+.bg-a{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
+
+.tzoom{display:flex;align-items:center;gap:3px;background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:8px;padding:2px 5px;}
+.zbtn{width:28px;height:28px;border:none;background:transparent;cursor:pointer;font-size:16px;font-weight:700;color:#374151;border-radius:5px;display:flex;align-items:center;justify-content:center;}
+.zbtn:hover{background:#f0fdf4;color:#16a34a;}
+.zlbl{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#16a34a;width:38px;text-align:center;}
+
+.tbtn{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 13px;border-radius:7px;cursor:pointer;border:1.5px solid;font-family:'Inter',sans-serif;white-space:nowrap;transition:all .15s;}
+.tbtn-ghost{background:#fff;border-color:#d1d5db;color:#374151;}
+.tbtn-ghost:hover{border-color:#16a34a;color:#16a34a;background:#f0fdf4;}
+.tbtn-solid{background:linear-gradient(135deg,#16a34a,#064e3b);border-color:#15803d;color:#fff;box-shadow:0 2px 8px rgba(22,163,74,.3);}
+.tbtn-solid:hover{background:linear-gradient(135deg,#15803d,#052e16);box-shadow:0 4px 14px rgba(22,163,74,.4);}
+
+/* ── CANVAS WRAP ── */
+#wrap{position:fixed;inset:52px 0 0 0;overflow:hidden;cursor:grab;}
+#wrap:active{cursor:grabbing;}
+#canvas{position:absolute;top:0;left:0;transform-origin:0 0;width:5600px;height:4400px;}
+#canvas::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(22,163,74,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(22,163,74,.06) 1px,transparent 1px),
+    linear-gradient(rgba(22,163,74,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(22,163,74,.025) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+}
+
+/* ── SVG lines ── */
+#svgl{position:absolute;inset:0;width:5600px;height:4400px;pointer-events:none;overflow:visible;}
+
+/* ── ENTITY CARD ── */
+.ent{
+  position:absolute;background:#fff;border-radius:10px;
+  border:1.5px solid #e2e8f0;border-top-width:3px;
+  box-shadow:0 2px 12px rgba(0,0,0,.07),0 1px 3px rgba(0,0,0,.04);
+  overflow:hidden;
+}
+.ent:hover{box-shadow:0 6px 28px rgba(0,0,0,.12);}
+
+/* header */
+.eh{display:flex;align-items:center;gap:7px;padding:9px 13px;color:#fff;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11.5px;}
+.eh-ic{font-size:14px;}
+.eh-nm{flex:1;}
+.eh-tg{font-size:8.5px;padding:2px 7px;border-radius:12px;background:rgba(255,255,255,.2);font-weight:700;letter-spacing:.5px;}
+
+/* header gradients */
+.hg{background:linear-gradient(135deg,#052e16,#16a34a);}   /* green */
+.ha{background:linear-gradient(135deg,#78350f,#d97706);}   /* amber */
+.hb{background:linear-gradient(135deg,#1e3a8a,#2563eb);}   /* blue */
+.hp{background:linear-gradient(135deg,#4c1d95,#7c3aed);}   /* purple */
+.hr{background:linear-gradient(135deg,#7f1d1d,#dc2626);}   /* red */
+.ht{background:linear-gradient(135deg,#134e4a,#0d9488);}   /* teal */
+.hpk{background:linear-gradient(135deg,#831843,#be185d);}  /* pink */
+
+/* border top accent */
+.bg{border-top-color:#16a34a;}
+.ba{border-top-color:#d97706;}
+.bb{border-top-color:#2563eb;}
+.bpu{border-top-color:#7c3aed;}
+.br{border-top-color:#dc2626;}
+.bt{border-top-color:#0d9488;}
+.bpk{border-top-color:#be185d;}
+
+/* rows */
+.row{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:0 5px;padding:3.5px 11px 3.5px 8px;border-top:1px solid #f1f5f9;font-size:10.5px;}
+.row:nth-child(even){background:#fafbfc;}
+.rpk{background:#f0fdf4!important;border-top-color:#dcfce7!important;}
+.rfk{background:#eff6ff!important;border-top-color:#dbeafe!important;}
+.rsec{background:#f8fafc!important;border-top:1.5px solid #e2e8f0!important;grid-template-columns:1fr;padding:3px 11px 2px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#64748b;}
+
+.kb{font-size:8px;font-weight:800;width:17px;height:17px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+.rpk .kb{background:#dcfce7;color:#15803d;border:1px solid #86efac;}
+.rfk .kb{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;}
+.row:not(.rpk):not(.rfk) .kb{background:#f1f5f9;color:#94a3b8;border:1px solid #e2e8f0;}
+
+.an{font-family:'JetBrains Mono',monospace;font-size:10px;white-space:nowrap;}
+.rpk .an{color:#15803d;font-weight:700;text-decoration:underline;text-underline-offset:2px;}
+.rfk .an{color:#1d4ed8;font-style:italic;font-weight:600;}
+.row:not(.rpk):not(.rfk) .an{color:#374151;}
+.at{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:#9ca3af;white-space:nowrap;}
+.rpk .at{color:#86efac;}
+.rfk .at{color:#93c5fd;}
+
+/* ── LEGEND ── */
+#legend{position:fixed;bottom:18px;left:18px;z-index:999;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:13px 16px;box-shadow:0 4px 16px rgba(0,0,0,.09);font-size:10.5px;}
+#legend h4{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#374151;margin-bottom:10px;font-family:'JetBrains Mono',monospace;}
+.lr{display:flex;align-items:center;gap:9px;margin-bottom:7px;color:#374151;}
+.lr:last-child{margin-bottom:0;}
+.lpk{background:#dcfce7;border:1.5px solid #86efac;border-radius:4px;padding:1px 7px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;color:#15803d;text-decoration:underline;text-underline-offset:2px;}
+.lfk{background:#dbeafe;border:1.5px solid #93c5fd;border-radius:4px;padding:1px 7px;font-family:'JetBrains Mono',monospace;font-size:9px;font-style:italic;font-weight:600;color:#1d4ed8;}
+
+/* ── MODULE KEY ── */
+#modkey{position:fixed;bottom:18px;right:18px;z-index:999;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:13px 16px;box-shadow:0 4px 16px rgba(0,0,0,.09);font-size:10.5px;}
+#modkey h4{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#374151;margin-bottom:10px;font-family:'JetBrains Mono',monospace;}
+.mr{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:#374151;}
+.mr:last-child{margin-bottom:0;}
+.mc{width:11px;height:11px;border-radius:3px;flex-shrink:0;}
+
+/* ── PDF MODAL ── */
+#pdfModal{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);align-items:center;justify-content:center;}
+#pdfModal.open{display:flex;}
+.pdfBox{background:#fff;border-radius:16px;padding:36px 40px;width:380px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.2);}
+.pdfBox h3{font-size:20px;font-weight:800;color:#064e3b;margin-bottom:8px;}
+.pdfBox p{font-size:13px;color:#6b7280;line-height:1.6;margin-bottom:22px;}
+.pdfTrack{height:7px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-bottom:12px;}
+.pdfFill{height:100%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:99px;width:0%;transition:width .3s ease;}
+.pdfLbl{font-family:'JetBrains Mono',monospace;font-size:11px;color:#6b7280;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="tlogo">
+    <div class="tlogo-bar"></div>
+    <div>
+      <div class="tlogo-text">AYUNGON HRMS</div>
+      <div class="tlogo-sub">Entity Relationship Diagram</div>
+    </div>
+  </div>
+  <span class="tbadge bg-g">14 Entities</span>
+  <span class="tbadge bg-b">Crow's Foot Notation</span>
+  <span class="tbadge bg-a">3NF Normalized</span>
+  <div class="tsep"></div>
+  <div class="tzoom">
+    <button class="zbtn" onclick="doZoom(-0.1)">−</button>
+    <span class="zlbl" id="zlbl">65%</span>
+    <button class="zbtn" onclick="doZoom(+0.1)">+</button>
+  </div>
+  <button class="tbtn tbtn-ghost" onclick="fitAll()">⊡ Fit All</button>
+  <button class="tbtn tbtn-ghost" onclick="resetView()">↺ Reset</button>
+  <button class="tbtn tbtn-solid" onclick="startPDF()">⬇ Download PDF</button>
+</div>
+
+<!-- CANVAS -->
+<div id="wrap">
+<div id="canvas">
+<svg id="svgl" xmlns="http://www.w3.org/2000/svg"></svg>
+
+<!-- =========================================
+     ENTITY: users  (CENTER ANCHOR)
+     ========================================= -->
+<div class="ent bg" id="Eusers" style="left:2120px;top:360px;width:230px;">
+  <div class="eh hg"><span class="eh-ic">👤</span><span class="eh-nm">users</span><span class="eh-tg">CORE</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">name</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">email</span><span class="at">VARCHAR UQ</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">password</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">role</span><span class="at">ENUM(5)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">department</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">avatar</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">is_active</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">is_dept_head</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">login_attempts</span><span class="at">TINYINT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">locked_until</span><span class="at">TIMESTAMP</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">last_login_at</span><span class="at">TIMESTAMP</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">last_login_ip</span><span class="at">VARCHAR(45)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">email_verified_at</span><span class="at">TIMESTAMP</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">two_factor_secret</span><span class="at">TEXT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">remember_token</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at</span><span class="at">TIMESTAMP</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: employee_profiles  (LEFT)
+     ========================================= -->
+<div class="ent bg" id="Eemp" style="left:480px;top:60px;width:250px;">
+  <div class="eh hg"><span class="eh-ic">🪪</span><span class="eh-nm">employee_profiles</span><span class="eh-tg">CORE</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT → users</span></div>
+  <div class="row rsec">— Personal Info —</div>
+  <div class="row"><span class="kb">·</span><span class="an">employee_id</span><span class="at">VARCHAR UQ</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">first_name</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">last_name</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">middle_name</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">mobile_number</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">date_of_birth</span><span class="at">DATE</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">gender</span><span class="at">ENUM</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">marital_status</span><span class="at">ENUM</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">nationality</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">barangay</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">city</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">province</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">zip_code</span><span class="at">VARCHAR</span></div>
+  <div class="row rsec">— Employment —</div>
+  <div class="row"><span class="kb">·</span><span class="an">designation</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">department</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">employee_type</span><span class="at">ENUM(4)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">salary_grade</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">civil_service_elig.</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">working_days</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">joining_date</span><span class="at">DATE</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">employment_status</span><span class="at">ENUM(4)</span></div>
+  <div class="row rsec">— Documents —</div>
+  <div class="row"><span class="kb">·</span><span class="an">personal_data_sheet</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">appointment_paper</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">nbi_clearance</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">osa_document</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">service_record</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">saln_document</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">government_id</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">curriculum_vitae</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">transcripts</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">civil_service_cert.</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">medical_certificate</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">training_certificates</span><span class="at">VARCHAR</span></div>
+  <div class="row rsec">— Profile Completion —</div>
+  <div class="row"><span class="kb">·</span><span class="an">profile_completed</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">documents_skipped</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">completion_step</span><span class="at">INT (0–4)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">avatar</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: user_signatures
+     ========================================= -->
+<div class="ent bpk" id="Esig" style="left:2120px;top:1180px;width:230px;">
+  <div class="eh hpk"><span class="eh-ic">✍️</span><span class="eh-nm">user_signatures</span><span class="eh-tg">DOC</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT UQ → users</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">signature_path</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at</span><span class="at">TIMESTAMP</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: personal_data_sheets
+     ========================================= -->
+<div class="ent bpu" id="Epds" style="left:480px;top:1380px;width:244px;">
+  <div class="eh hp"><span class="eh-ic">📋</span><span class="eh-nm">personal_data_sheets</span><span class="eh-tg">DOC</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT UQ → users</span></div>
+  <div class="row rsec">— CS Form 212 Pages —</div>
+  <div class="row"><span class="kb">·</span><span class="an">page1</span><span class="at">JSON (Fields 1–25)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">page2</span><span class="at">JSON (Fields 26–27)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">page3</span><span class="at">JSON (Fields 28–33)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">page4</span><span class="at">JSON (Fields 34–42)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">photo_path</span><span class="at">VARCHAR</span></div>
+  <div class="row rsec">— Completion Flags —</div>
+  <div class="row"><span class="kb">·</span><span class="an">page1_complete</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">page2_complete</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">page3_complete</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">page4_complete</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">is_submitted</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">submitted_at</span><span class="at">TIMESTAMP</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">date_accomplished</span><span class="at">DATE</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: leave_requests  (RIGHT-TOP)
+     ========================================= -->
+<div class="ent ba" id="Elr" style="left:3140px;top:60px;width:260px;">
+  <div class="eh ha"><span class="eh-ic">📄</span><span class="eh-nm">leave_requests</span><span class="eh-tg">LEAVE</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT → users</span></div>
+  <div class="row rsec">— Request Info —</div>
+  <div class="row"><span class="kb">·</span><span class="an">control_number</span><span class="at">VARCHAR UQ</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">office_department</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">employee_name</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">position</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">salary</span><span class="at">DECIMAL(10,2)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">date_of_filing</span><span class="at">DATE</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">leave_type</span><span class="at">VARCHAR (15 types)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">days_requested</span><span class="at">DECIMAL(8,2)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">start_date</span><span class="at">DATE</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">end_date</span><span class="at">DATE</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">inclusive_dates</span><span class="at">TEXT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">location</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">illness_type</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">other_purpose</span><span class="at">TEXT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">commutation_requested</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">credits_before</span><span class="at">DECIMAL(8,2)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">credits_after</span><span class="at">DECIMAL(8,2)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">status</span><span class="at">ENUM(6)</span></div>
+  <div class="row rsec">— 4-Step Approval Signatures —</div>
+  <div class="row"><span class="kb">·</span><span class="an">employee_signature</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">dept_head_signature</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">dept_head_approved_at</span><span class="at">TIMESTAMP</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">dept_head_notes</span><span class="at">TEXT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">hrmo_signature</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">hrmo_approved_at</span><span class="at">TIMESTAMP</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">hrmo_notes</span><span class="at">TEXT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">mayor_signature</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">mayor_approved_at</span><span class="at">TIMESTAMP</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">mayor_notes</span><span class="at">TEXT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">rejection_reason</span><span class="at">TEXT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">rejected_by</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">document_path</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">deleted_at</span><span class="at">TIMESTAMP</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: leave_credits
+     ========================================= -->
+<div class="ent ba" id="Elc" style="left:3140px;top:1560px;width:260px;">
+  <div class="eh ha"><span class="eh-ic">💳</span><span class="eh-nm">leave_credits</span><span class="eh-tg">LEAVE</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT → users</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">year</span><span class="at">SMALLINT</span></div>
+  <div class="row rsec">— Leave Balances (default days) —</div>
+  <div class="row"><span class="kb">·</span><span class="an">vacation_leave</span><span class="at">DECIMAL (def 15)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">sick_leave</span><span class="at">DECIMAL (def 15)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">mandatory_leave</span><span class="at">DECIMAL (def 5)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">paternity_leave</span><span class="at">DECIMAL (def 7)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">special_privilege_leave</span><span class="at">DECIMAL (def 3)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">solo_parent_leave</span><span class="at">DECIMAL (def 7)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">vawc_leave</span><span class="at">DECIMAL (def 10)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">special_emergency_leave</span><span class="at">DECIMAL (def 5)</span></div>
+  <div class="row rsec">— Usage Tracking —</div>
+  <div class="row"><span class="kb">·</span><span class="an">maternity_leave_used</span><span class="at">DECIMAL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">adoption_leave_used</span><span class="at">DECIMAL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">study_leave_used</span><span class="at">DECIMAL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">rehabilitation_leave_used</span><span class="at">DECIMAL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">special_women_leave_used</span><span class="at">DECIMAL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">monetized_credits</span><span class="at">DECIMAL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">terminal_credits</span><span class="at">DECIMAL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">mandatory_leave_complied</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">emergency_leave_availed</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: attendance_records
+     ========================================= -->
+<div class="ent bb" id="Eatt" style="left:2940px;top:2880px;width:250px;">
+  <div class="eh hb"><span class="eh-ic">🗓️</span><span class="eh-nm">attendance_records</span><span class="eh-tg">ATTEND</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">employee_id</span><span class="at">BIGINT → emp_profiles</span></div>
+  <div class="row rsec">— Daily Time Record —</div>
+  <div class="row"><span class="kb">·</span><span class="an">date</span><span class="at">DATE</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">am_in</span><span class="at">VARCHAR(5)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">am_out</span><span class="at">VARCHAR(5)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">pm_in</span><span class="at">VARCHAR(5)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">pm_out</span><span class="at">VARCHAR(5)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">status</span><span class="at">ENUM(5)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">undertime_hours</span><span class="at">TINYINT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">undertime_mins</span><span class="at">TINYINT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: attendance_uploads
+     ========================================= -->
+<div class="ent bb" id="Eaup" style="left:3380px;top:2880px;width:240px;">
+  <div class="eh hb"><span class="eh-ic">📁</span><span class="eh-nm">attendance_uploads</span><span class="eh-tg">ATTEND</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">uploaded_by</span><span class="at">BIGINT NULL → users</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">original_filename</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">records_count</span><span class="at">INT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: announcements
+     ========================================= -->
+<div class="ent bpu" id="Eann" style="left:480px;top:2560px;width:236px;">
+  <div class="eh hp"><span class="eh-ic">📢</span><span class="eh-nm">announcements</span><span class="eh-tg">COMM</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT → users</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">content</span><span class="at">TEXT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">image</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">bg_color</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">location</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: announcement_reactions
+     ========================================= -->
+<div class="ent bpu" id="Eareact" style="left:80px;top:2940px;width:254px;">
+  <div class="eh hp"><span class="eh-ic">👍</span><span class="eh-nm">announcement_reactions</span><span class="eh-tg">COMM</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">announcement_id</span><span class="at">BIGINT → announcements</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT → users</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">type</span><span class="at">VARCHAR (like/…)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: messages
+     ========================================= -->
+<div class="ent br" id="Emsg" style="left:3880px;top:360px;width:240px;">
+  <div class="eh hr"><span class="eh-ic">💬</span><span class="eh-nm">messages</span><span class="eh-tg">COMM</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">sender_id</span><span class="at">BIGINT → users</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">receiver_id</span><span class="at">BIGINT → users</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">body</span><span class="at">TEXT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">is_read</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: calendar_events
+     ========================================= -->
+<div class="ent bt" id="Ecal" style="left:3880px;top:1180px;width:240px;">
+  <div class="eh ht"><span class="eh-ic">📅</span><span class="eh-nm">calendar_events</span><span class="eh-tg">CAL</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT → users</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">title</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">description</span><span class="at">TEXT</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">type</span><span class="at">ENUM(4)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">color</span><span class="at">VARCHAR</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">event_date</span><span class="at">DATE</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">event_time</span><span class="at">TIME</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">all_day</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">is_public</span><span class="at">BOOL</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: audit_logs
+     ========================================= -->
+<div class="ent br" id="Eaud" style="left:1420px;top:2900px;width:240px;">
+  <div class="eh hr"><span class="eh-ic">🔍</span><span class="eh-nm">audit_logs</span><span class="eh-tg">SECURITY</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">user_id</span><span class="at">BIGINT NULL → users</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">action</span><span class="at">VARCHAR(80)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">details</span><span class="at">VARCHAR(1000)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">ip_address</span><span class="at">VARCHAR(45)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">user_agent</span><span class="at">VARCHAR(255)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+<!-- =========================================
+     ENTITY: ip_blocks
+     ========================================= -->
+<div class="ent br" id="Eipb" style="left:1420px;top:3360px;width:240px;">
+  <div class="eh hr"><span class="eh-ic">🔒</span><span class="eh-nm">ip_blocks</span><span class="eh-tg">SECURITY</span></div>
+  <div class="row rpk"><span class="kb">PK</span><span class="an">id</span><span class="at">BIGINT AI</span></div>
+  <div class="row rfk"><span class="kb">FK</span><span class="an">blocked_by</span><span class="at">BIGINT NULL → users</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">ip_address</span><span class="at">VARCHAR(45) UQ</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">reason</span><span class="at">VARCHAR(255)</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">expires_at</span><span class="at">TIMESTAMP</span></div>
+  <div class="row"><span class="kb">·</span><span class="an">created_at / updated_at</span><span class="at">TIMESTAMP</span></div>
+</div>
+
+</div><!-- #canvas -->
+</div><!-- #wrap -->
+
+<!-- LEGEND -->
+<div id="legend">
+  <h4>Notation Legend</h4>
+  <div class="lr">
+    <svg width="54" height="20" viewBox="0 0 54 20">
+      <line x1="2" y1="10" x2="50" y2="10" stroke="#475569" stroke-width="2"/>
+      <line x1="3" y1="4" x2="3" y2="16" stroke="#475569" stroke-width="2"/>
+      <line x1="7" y1="4" x2="7" y2="16" stroke="#475569" stroke-width="2"/>
+      <line x1="41" y1="3" x2="51" y2="10" stroke="#475569" stroke-width="2"/>
+      <line x1="41" y1="17" x2="51" y2="10" stroke="#475569" stroke-width="2"/>
+      <line x1="41" y1="10" x2="51" y2="10" stroke="#475569" stroke-width="2"/>
+    </svg>
+    One-to-Many (1 : N)
+  </div>
+  <div class="lr">
+    <svg width="54" height="20" viewBox="0 0 54 20">
+      <line x1="2" y1="10" x2="50" y2="10" stroke="#475569" stroke-width="2"/>
+      <line x1="3" y1="4" x2="3" y2="16" stroke="#475569" stroke-width="2"/>
+      <line x1="7" y1="4" x2="7" y2="16" stroke="#475569" stroke-width="2"/>
+      <line x1="45" y1="4" x2="45" y2="16" stroke="#475569" stroke-width="2"/>
+      <line x1="50" y1="4" x2="50" y2="16" stroke="#475569" stroke-width="2"/>
+    </svg>
+    One-to-One (1 : 1)
+  </div>
+  <div class="lr">
+    <svg width="54" height="20" viewBox="0 0 54 20">
+      <line x1="2" y1="10" x2="50" y2="10" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,3"/>
+      <line x1="3" y1="4" x2="3" y2="16" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="41" y1="3" x2="51" y2="10" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="41" y1="17" x2="51" y2="10" stroke="#94a3b8" stroke-width="2"/>
+    </svg>
+    Optional FK (nullable)
+  </div>
+  <div class="lr" style="margin-top:9px;padding-top:9px;border-top:1px solid #f1f5f9;">
+    <span class="lpk">id</span> Primary Key
+  </div>
+  <div class="lr"><span class="lfk">user_id</span> Foreign Key</div>
+</div>
+
+<!-- MODULE KEY -->
+<div id="modkey">
+  <h4>Module Colours</h4>
+  <div class="mr"><div class="mc" style="background:#16a34a"></div>Core / Authentication</div>
+  <div class="mr"><div class="mc" style="background:#d97706"></div>Leave Management</div>
+  <div class="mr"><div class="mc" style="background:#2563eb"></div>Attendance Module</div>
+  <div class="mr"><div class="mc" style="background:#7c3aed"></div>Announcements &amp; Reactions</div>
+  <div class="mr"><div class="mc" style="background:#dc2626"></div>Messaging / Audit / Security</div>
+  <div class="mr"><div class="mc" style="background:#be185d"></div>User Signatures (DOC)</div>
+  <div class="mr"><div class="mc" style="background:#0d9488"></div>Calendar Events</div>
+</div>
+
+<!-- PDF MODAL -->
+<div id="pdfModal">
+  <div class="pdfBox">
+    <h3>⬇ Generating PDF</h3>
+    <p>Rendering all 14 entities at full resolution.<br>This takes about 10–15 seconds.</p>
+    <div class="pdfTrack"><div class="pdfFill" id="pdfFill"></div></div>
+    <div class="pdfLbl" id="pdfLbl">Preparing…</div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// PAN & ZOOM
+// ============================================================
+let sc=0.65, tx=60, ty=28;
+const cvs=document.getElementById('canvas');
+const wrp=document.getElementById('wrap');
+
+function applyT(){
+  cvs.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+  document.getElementById('zlbl').textContent=Math.round(sc*100)+'%';
+}
+function doZoom(d,cx,cy){
+  cx=cx??wrp.clientWidth/2; cy=cy??wrp.clientHeight/2;
+  const p=sc; sc=Math.max(0.1,Math.min(3,sc+d));
+  tx=cx-(cx-tx)*(sc/p); ty=cy-(cy-ty)*(sc/p); applyT();
+}
+function resetView(){sc=0.65;tx=60;ty=28;applyT();}
+function fitAll(){
+  const W=wrp.clientWidth,H=wrp.clientHeight;
+  sc=Math.min((W-60)/4600,(H-60)/4100);
+  tx=(W-4600*sc)/2; ty=(H-4100*sc)/2; applyT();
+}
+let drag=false,ox,oy,otx,oty;
+wrp.addEventListener('mousedown',e=>{if(e.button)return;drag=true;ox=e.clientX;oy=e.clientY;otx=tx;oty=ty;});
+window.addEventListener('mousemove',e=>{if(!drag)return;tx=otx+(e.clientX-ox);ty=oty+(e.clientY-oy);applyT();});
+window.addEventListener('mouseup',()=>drag=false);
+wrp.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=wrp.getBoundingClientRect();
+  doZoom(e.deltaY<0?.09:-.09,e.clientX-r.left,e.clientY-r.top);
+},{passive:false});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='0'){e.preventDefault();fitAll();}});
+applyT();
+
+// Touch
+let ltd=null;
+wrp.addEventListener('touchstart',e=>{
+  if(e.touches.length===1){drag=true;ox=e.touches[0].clientX;oy=e.touches[0].clientY;otx=tx;oty=ty;}
+  if(e.touches.length===2) ltd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+},{passive:true});
+wrp.addEventListener('touchmove',e=>{
+  if(e.touches.length===1&&drag){tx=otx+(e.touches[0].clientX-ox);ty=oty+(e.touches[0].clientY-oy);applyT();}
+  if(e.touches.length===2&&ltd){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);doZoom((d-ltd)*.006);ltd=d;}
+},{passive:true});
+wrp.addEventListener('touchend',()=>{drag=false;ltd=null;});
+
+// ============================================================
+// SVG CONNECTOR DRAWING
+// ============================================================
+const svg=document.getElementById('svgl');
+const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+svg.appendChild(defs);
+
+function addMarkers(id,color){
+  // crow-foot (many)
+  const mc=document.createElementNS('http://www.w3.org/2000/svg','marker');
+  mc.setAttribute('id','cr-'+id); mc.setAttribute('markerWidth','16'); mc.setAttribute('markerHeight','14');
+  mc.setAttribute('refX','14'); mc.setAttribute('refY','7'); mc.setAttribute('orient','auto');
+  const L=(x1,y1,x2,y2)=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('stroke',color);l.setAttribute('stroke-width','2');return l;};
+  mc.appendChild(L(0,0,14,7));mc.appendChild(L(0,14,14,7));mc.appendChild(L(2,0,2,14));
+  defs.appendChild(mc);
+  // one-start (||)
+  const mo=document.createElementNS('http://www.w3.org/2000/svg','marker');
+  mo.setAttribute('id','on-'+id);mo.setAttribute('markerWidth','10');mo.setAttribute('markerHeight','14');
+  mo.setAttribute('refX','2');mo.setAttribute('refY','7');mo.setAttribute('orient','auto');
+  mo.appendChild(L(2,0,2,14));mo.appendChild(L(6,0,6,14));
+  defs.appendChild(mo);
+  // one-end (||) for 1:1
+  const me=document.createElementNS('http://www.w3.org/2000/svg','marker');
+  me.setAttribute('id','oe-'+id);me.setAttribute('markerWidth','10');me.setAttribute('markerHeight','14');
+  me.setAttribute('refX','8');me.setAttribute('refY','7');me.setAttribute('orient','auto');
+  me.appendChild(L(4,0,4,14));me.appendChild(L(8,0,8,14));
+  defs.appendChild(me);
+}
+const COLS={green:'#16a34a',amber:'#d97706',blue:'#2563eb',purple:'#7c3aed',red:'#dc2626',teal:'#0d9488',pink:'#be185d',slate:'#64748b'};
+Object.keys(COLS).forEach(k=>addMarkers(k,COLS[k]));
+
+function getBox(id){
+  const el=document.getElementById(id); if(!el)return null;
+  const l=parseInt(el.style.left)||0, t=parseInt(el.style.top)||0;
+  const w=el.offsetWidth||230, h=el.offsetHeight||200;
+  return{l,t,r:l+w,b:t+h,cx:l+w/2,cy:t+h/2,w,h};
+}
+
+function drawRel(aId,bId,lbl,card,col,dashed,offA,offB){
+  offA=offA||0; offB=offB||0;
+  const a=getBox(aId),b=getBox(bId); if(!a||!b)return;
+  const dx=b.cx-a.cx, dy=b.cy-a.cy, horiz=Math.abs(dx)>=Math.abs(dy);
+  let ax,ay,bx,by;
+  if(horiz){ay=a.cy+offA;by=b.cy+offB;ax=dx>0?a.r:a.l;bx=dx>0?b.l:b.r;}
+  else{ax=a.cx+offA;bx=b.cx+offB;ay=dy>0?a.b:a.t;by=dy>0?b.t:b.b;}
+
+  const color=COLS[col]||'#64748b';
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+
+  let pd; // orthogonal path
+  if(horiz){const mx=(ax+bx)/2;pd=`M${ax},${ay}L${mx},${ay}L${mx},${by}L${bx},${by}`;}
+  else{const my=(ay+by)/2;pd=`M${ax},${ay}L${ax},${my}L${bx},${my}L${bx},${by}`;}
+
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',pd);path.setAttribute('stroke',color);path.setAttribute('stroke-width','2');
+  path.setAttribute('fill','none');path.setAttribute('stroke-opacity','0.75');
+  if(dashed)path.setAttribute('stroke-dasharray','8,4');
+  path.setAttribute('marker-start',`url(#on-${col})`);
+  path.setAttribute('marker-end',card==='1:1'?`url(#oe-${col})`:`url(#cr-${col})`);
+  g.appendChild(path);
+
+  // label
+  const lx=horiz?(ax+bx)/2:(ax+bx)/2, ly=horiz?(ay+by)/2:(ay+by)/2;
+  const fs=11,pad=5,tw=lbl.length*6.3;
+  const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  bg.setAttribute('x',lx-tw/2-pad);bg.setAttribute('y',ly-fs/2-pad+1);
+  bg.setAttribute('width',tw+pad*2);bg.setAttribute('height',fs+pad*2-2);
+  bg.setAttribute('rx','5');bg.setAttribute('fill','#fff');
+  bg.setAttribute('stroke',color);bg.setAttribute('stroke-width','1.5');
+  bg.setAttribute('opacity','0.96');
+  g.appendChild(bg);
+  const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+  txt.setAttribute('x',lx);txt.setAttribute('y',ly+4);
+  txt.setAttribute('text-anchor','middle');txt.setAttribute('font-size',fs);
+  txt.setAttribute('font-weight','700');txt.setAttribute('fill',color);
+  txt.setAttribute('font-family','JetBrains Mono,monospace');
+  txt.textContent=lbl;
+  g.appendChild(txt);
+  svg.appendChild(g);
+}
+
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    drawRel('Eusers','Eemp',      'has profile',    '1:1','green',false, 0,   0);
+    drawRel('Eusers','Esig',      'has signature',  '1:1','pink', false, 50,  0);
+    drawRel('Eusers','Epds',      'submits PDS',    '1:1','purple',false,-50, 0);
+    drawRel('Eusers','Elr',       'files leave',    '1:N','amber',false,-20,  0);
+    drawRel('Eusers','Elc',       'earns credits',  '1:N','amber',false, 20,  0);
+    drawRel('Eemp',  'Eatt',      'logs DTR',       '1:N','blue', false,  0,  0);
+    drawRel('Eusers','Eaup',      'uploads DTR',    '1:N','blue', true,   40, 0);
+    drawRel('Eusers','Eann',      'posts',          '1:N','purple',false,-60, 0);
+    drawRel('Eann',  'Eareact',   'has reactions',  '1:N','purple',false,  0, 0);
+    drawRel('Eusers','Eareact',   'reacts',         '1:N','purple',true, -90,-20);
+    drawRel('Eusers','Emsg',      'sends',          '1:N','red',  false, -15, 0);
+    drawRel('Eusers','Emsg',      'receives',       '1:N','red',  true,   15, 25);
+    drawRel('Eusers','Ecal',      'creates events', '1:N','teal', false,   0, 0);
+    drawRel('Eusers','Eaud',      'logged in',      '1:N','red',  true,    0, 0);
+    drawRel('Eusers','Eipb',      'blocks IP',      '1:N','red',  true,  -30, 0);
+  },500);
+});
+
+// ============================================================
+// PDF DOWNLOAD — renders canvas at scale 1 with html2canvas
+// ============================================================
+function setP(pct,msg){
+  document.getElementById('pdfFill').style.width=pct+'%';
+  document.getElementById('pdfLbl').textContent=msg;
+}
+
+async function startPDF(){
+  const modal=document.getElementById('pdfModal');
+  modal.classList.add('open');
+  setP(5,'Preparing full canvas…');
+
+  // Save current transform
+  const savedSc=sc, savedTx=tx, savedTy=ty;
+
+  try {
+    // Reset canvas transform for clean capture
+    cvs.style.transform='translate(0px,0px) scale(1)';
+    await new Promise(r=>setTimeout(r,400));
+
+    setP(15,'Capturing diagram (please wait ~15s)…');
+
+    const shot = await html2canvas(cvs, {
+      scale: 0.42,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      allowTaint: true,
+      width: 5600,
+      height: 4400,
+      x: 0, y: 0,
+      scrollX: 0, scrollY: 0,
+      logging: false,
+      ignoreElements: el => el.id==='topbar'||el.id==='legend'||el.id==='modkey'||el.id==='pdfModal'
+    });
+
+    setP(72,'Building PDF document…');
+    await new Promise(r=>setTimeout(r,100));
+
+    // Restore
+    sc=savedSc; tx=savedTx; ty=savedTy; applyT();
+
+    const {jsPDF}=window.jspdf;
+    // A0 landscape (mm): 1189 × 841  →  pt: 3370 × 2384
+    const pdf=new jsPDF({orientation:'landscape',unit:'pt',format:'a0'});
+    const PW=pdf.internal.pageSize.getWidth();
+    const PH=pdf.internal.pageSize.getHeight();
+
+    // White background
+    pdf.setFillColor(255,255,255); pdf.rect(0,0,PW,PH,'F');
+
+    // Header bar
+    pdf.setFillColor(6,78,59); pdf.rect(0,0,PW,76,'F');
+    pdf.setFillColor(22,163,74); pdf.rect(0,76,PW,5,'F');
+
+    // Header text
+    pdf.setTextColor(255,255,255);
+    pdf.setFont('helvetica','bold'); pdf.setFontSize(30);
+    pdf.text('ENTITY RELATIONSHIP DIAGRAM',PW/2,35,{align:'center'});
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(13);
+    pdf.text('Ayungon HRMS  ·  Municipality of Ayungon, Negros Oriental, Philippines  ·  Capstone Project 2026',PW/2,58,{align:'center'});
+
+    // Badges row
+    const badges=[
+      ['14 Entities',[220,252,231],[21,128,61]],
+      ["Crow's Foot Notation",[219,234,254],[29,78,216]],
+      ['3NF Normalized',[254,243,199],[146,64,14]],
+      ['Laravel · MySQL',[243,244,246],[55,65,81]],
+    ];
+    badges.forEach(([t,bg,fg],i)=>{
+      const bx=PW/2-280+i*145;
+      pdf.setFillColor(...bg); pdf.roundedRect(bx-50,22,100,32,4,4,'F');
+      pdf.setTextColor(...fg); pdf.setFont('helvetica','bold'); pdf.setFontSize(9);
+      pdf.text(t,bx,42,{align:'center'});
+    });
+
+    setP(85,'Placing diagram image…');
+    const margin=24;
+    const avW=PW-margin*2, avH=PH-81-margin-30;
+    const aspect=shot.width/shot.height;
+    let iW=avW,iH=avW/aspect;
+    if(iH>avH){iH=avH;iW=iH*aspect;}
+    const iX=(PW-iW)/2, iY=81+margin/2;
+
+    // Thin border around diagram
+    pdf.setDrawColor(209,213,219); pdf.setLineWidth(1);
+    pdf.rect(iX-2,iY-2,iW+4,iH+4,'S');
+
+    pdf.addImage(shot.toDataURL('image/jpeg',0.92),'JPEG',iX,iY,iW,iH);
+
+    setP(96,'Adding footer…');
+    // Footer
+    const fy=PH-26;
+    pdf.setFillColor(249,250,251); pdf.rect(0,PH-34,PW,34,'F');
+    pdf.setDrawColor(229,231,235); pdf.setLineWidth(1); pdf.line(0,PH-34,PW,PH-34);
+    pdf.setTextColor(107,114,128); pdf.setFont('helvetica','normal'); pdf.setFontSize(10);
+    pdf.text('Municipality of Ayungon  ·  HRMS Entity Relationship Diagram  ·  Crow\'s Foot Notation  ·  All 14 Tables',PW/2,fy,{align:'center'});
+    pdf.text('Generated: '+new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}),PW-20,fy,{align:'right'});
+
+    setP(100,'Saving…');
+    pdf.save('Ayungon_HRMS_ERD.pdf');
+    setTimeout(()=>modal.classList.remove('open'),1200);
+
+  } catch(err){
+    sc=savedSc;tx=savedTx;ty=savedTy;applyT();
+    document.getElementById('pdfLbl').textContent='Error: '+err.message;
+    setTimeout(()=>modal.classList.remove('open'),3500);
+    console.error(err);
+  }
+}
+</script>
+</body>
+</html>
